@@ -43,6 +43,7 @@ UNIVERSAL_METRICS = [
     ("ev_sales", "EV/Sales", "valuation", "enterprise_value / revenue"),
     ("p_b", "P/B", "valuation", "market_cap / book_value"),
     ("fcf_yield", "FCF Yield", "valuation", "free_cash_flow / market_cap"),
+    ("revenue_yoy_growth", "Revenue Growth YoY", "growth", "(current - prior_year) / prior_year"),
 ]
 LABEL_MAP = {
     "revenue from operations": "revenue", "net revenue": "revenue", "sales": "revenue", "total revenue": "revenue", "revenue": "revenue",

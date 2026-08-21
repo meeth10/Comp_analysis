@@ -13,4 +13,5 @@ def financial_table(db, company_id):
             "original_metric_name": r["original_metric_name"], "normalization_notes": r["normalization_notes"], "adjustment_notes": r["adjustment_notes"],
             "source": None if not r["document_name"] else {"document_name":r["document_name"],"page_number":r["page_number"],"table_reference":r["table_reference"],"source_text":r["source_text"],"extraction_confidence":r["extraction_confidence"]}
         })
+        out.append({"metric":r["display_name"],"canonical_metric":r["canonical_metric"],"value":float(r["value"]),"currency":r["currency"],"unit":r["unit"],"reporting_basis":r["reporting_basis"],"source_type":r["source_type"],"formula":r["formula"],"confidence":r["confidence"],"source": None if not r["document_name"] else {"document_name":r["document_name"],"page_number":r["page_number"],"table_reference":r["table_reference"],"source_text":r["source_text"],"extraction_confidence":r["extraction_confidence"]}})
     return out

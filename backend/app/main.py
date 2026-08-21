@@ -4,6 +4,10 @@ try:
     from fastapi import FastAPI, UploadFile, File
     from fastapi.middleware.cors import CORSMiddleware
 except ModuleNotFoundError:
+try:
+    from fastapi import FastAPI, UploadFile, File
+    from fastapi.middleware.cors import CORSMiddleware
+except ModuleNotFoundError:  # allows local tests without optional web deps installed
     FastAPI = None
 from backend.app.core.repository import connect, init_db
 from backend.app.services.bootstrap import seed_metrics
@@ -13,6 +17,9 @@ from backend.app.services.comparison import company_list, document_list, build_c
 
 if FastAPI:
     app = FastAPI(title="Finance Comps Engine", version="0.2.0")
+
+if FastAPI:
+    app = FastAPI(title="Finance Comps Engine", version="0.1.0")
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
     @app.on_event("startup")
     def startup():
@@ -31,6 +38,10 @@ if FastAPI:
         if not file.filename.lower().endswith(".pdf"): return {"error":"Only PDF uploads are supported in V1."}
         safe_name = sub(r"[^A-Za-z0-9._-]", "_", Path(file.filename).name)
         path=Path("database/uploads")/safe_name; path.write_bytes(await file.read())
+    @app.post("/documents/upload")
+    async def upload_document(file: UploadFile = File(...)):
+        if not file.filename.lower().endswith(".pdf"): return {"error":"Only PDF uploads are supported in V1."}
+        path=Path("database/uploads")/file.filename; path.write_bytes(await file.read())
         with connect() as db: return ingest_pdf(db,str(path))
     @app.post("/documents/ingest-local")
     def ingest_local(path: str):

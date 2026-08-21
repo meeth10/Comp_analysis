@@ -1,1 +1,2 @@
 {"scripts":{"dev":"node scripts/dev.mjs","build":"node scripts/build.mjs"},"dependencies":{},"devDependencies":{}}
+{"scripts":{"dev":"vite --host 0.0.0.0","build":"tsc && vite build"},"dependencies":{"@vitejs/plugin-react":"latest","vite":"latest","typescript":"latest","react":"latest","react-dom":"latest"},"devDependencies":{}}

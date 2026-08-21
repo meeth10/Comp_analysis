@@ -28,4 +28,6 @@ def init_db(con):
         for col, decl in cols.items():
             if col not in existing:
                 con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+def init_db(con):
+    con.executescript(SCHEMA_PATH.read_text())
     con.commit()
