@@ -1,0 +1,37 @@
+# Finance Comps Engine Architecture
+
+Finance Comps Engine is a local-first research workstation for public-company PDF ingestion, normalized financial storage, deterministic calculations, analyst-style inference, relative valuation, and manual peer comparison.
+
+## Current workstation structure
+
+```text
+frontend/ React TypeScript desktop workstation: Home, Companies, Comparisons, Documents, upload queue, source inspector
+backend/ FastAPI-compatible API, sqlite3 repository, staged document pipeline, calculations, validation, comparison services
+workers/ future background jobs for non-blocking parsing, extraction, market data, FX, and inference
+database/ SQLite local store plus portable SQL schema and uploaded documents
+shared/ shared contracts and metric taxonomy exports
+tests/ deterministic calculation, period, source-traceability, validation, valuation, comparison tests
+```
+
+## Processing pipeline
+
+```text
+PDF Parser -> Page-aware document representation -> Section Detector -> Candidate Facts
+-> Semantic Normalization -> Validation -> Financial Database -> Calculation Engine
+-> Valuation / Comparison Engine -> Inference Agent -> Workstation UI
+```
+
+LLMs may interpret ambiguous language and generate analytical observations. Deterministic Python owns arithmetic, period alignment, FX conversion, valuation multiples, source-of-truth storage, and validation.
+
+## Data model
+
+Core financial facts remain queryable relational rows: companies, documents, reporting periods, metric definitions, financial values, sources, FX rates, market data, comparisons, inferences, and validation events. Financial values preserve original labels, canonical metrics, source type (`reported`, `calculated`, `inferred`), formulas for calculated values, confidence, native currency, unit, reporting basis, normalization notes, and adjustment notes.
+
+## V1 local-first choices
+
+- SQLite is the default local database; the repository boundary and portable SQL schema are designed to move to PostgreSQL/SQLAlchemy later.
+- Uploaded PDFs are stored under `database/uploads/`.
+- `MarketDataProvider` abstracts yfinance; valuation multiples are calculated internally from fundamentals plus market data.
+- `FXProvider` abstracts free FX sources; Frankfurter is the first implementation and stores source/timestamp-capable metadata.
+- `LLMProvider` supports Ollama and OpenAI-compatible cloud endpoints without coupling business logic to one vendor.
+- Real PDF integration depends on local PDF extraction dependencies or network-accessible fixtures. In restricted environments, deterministic text-backed PDF fixtures keep the pipeline testable.
