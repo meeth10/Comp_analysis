@@ -1,6 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+python-multipart
+pypdf
+requests
 yfinance
 pandas
 matplotlib
 seaborn
 numpy
-
+pytest
+httpx
