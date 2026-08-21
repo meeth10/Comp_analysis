@@ -5,7 +5,7 @@ Finance Comps Engine is a local-first research workstation for public-company PD
 ## Current workstation structure
 
 ```text
-frontend/ React TypeScript desktop workstation: Home, Companies, Comparisons, Documents, upload queue, source inspector
+frontend/ dependency-free desktop workstation: Home, Companies, Comparisons, Documents, upload queue, source inspector
 backend/ FastAPI-compatible API, sqlite3 repository, staged document pipeline, calculations, validation, comparison services
 workers/ future background jobs for non-blocking parsing, extraction, market data, FX, and inference
 database/ SQLite local store plus portable SQL schema and uploaded documents
@@ -32,6 +32,6 @@ Core financial facts remain queryable relational rows: companies, documents, rep
 - SQLite is the default local database; the repository boundary and portable SQL schema are designed to move to PostgreSQL/SQLAlchemy later.
 - Uploaded PDFs are stored under `database/uploads/`.
 - `MarketDataProvider` abstracts yfinance; valuation multiples are calculated internally from fundamentals plus market data.
-- `FXProvider` abstracts free FX sources; Frankfurter is the first implementation and stores source/timestamp-capable metadata.
+- `FXProvider` abstracts free FX sources; Frankfurter is the first implementation, identity conversion is offline, and non-identity failures raise explicit errors.
 - `LLMProvider` supports Ollama and OpenAI-compatible cloud endpoints without coupling business logic to one vendor.
-- Real PDF integration depends on local PDF extraction dependencies or network-accessible fixtures. In restricted environments, deterministic text-backed PDF fixtures keep the pipeline testable.
+- Real PDF integration depends on local PDF extraction dependencies and user-supplied legally accessible PDFs; deterministic fixtures keep the pipeline testable without pretending to be genuine public PDFs.

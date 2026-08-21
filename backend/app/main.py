@@ -1,4 +1,5 @@
 from pathlib import Path
+from re import sub
 try:
     from fastapi import FastAPI, UploadFile, File
     from fastapi.middleware.cors import CORSMiddleware
@@ -28,7 +29,8 @@ if FastAPI:
     @app.post("/documents/upload")
     async def upload_document(file: UploadFile = File(...)):
         if not file.filename.lower().endswith(".pdf"): return {"error":"Only PDF uploads are supported in V1."}
-        path=Path("database/uploads")/file.filename; path.write_bytes(await file.read())
+        safe_name = sub(r"[^A-Za-z0-9._-]", "_", Path(file.filename).name)
+        path=Path("database/uploads")/safe_name; path.write_bytes(await file.read())
         with connect() as db: return ingest_pdf(db,str(path))
     @app.post("/documents/ingest-local")
     def ingest_local(path: str):
@@ -40,8 +42,8 @@ if FastAPI:
     def company_validations(company_id: int):
         with connect() as db: return validation_list(db, company_id)
     @app.get("/comparisons/build")
-    def compare(company_ids: str):
+    def compare(company_ids: str, period_type: str | None = None, fiscal_year: str | None = None, quarter: str | None = None):
         ids=[int(x) for x in company_ids.split(',') if x.strip()]
-        with connect() as db: return build_comparison(db, ids)
+        with connect() as db: return build_comparison(db, ids, period_type, fiscal_year, quarter)
 else:
     app = None

@@ -57,7 +57,7 @@ def test_page_aware_text_fixture_source_page(tmp_path):
 def test_relative_valuation_calculated_from_market_data(tmp_path):
     db=db_session(tmp_path)
     ingest_pdf(db, str(write_doc(tmp_path,'VAL_FY2025.pdf','ValCo','VAL','FY2025','',100,25,10)))
-    db.execute("INSERT INTO market_data(company_id,ticker,price,market_cap,enterprise_value,currency,source) VALUES(?,?,?,?,?,?,?)", (1,'VAL',10,200,250,'INR','test'))
+    db.execute("INSERT INTO market_data(company_id,ticker,price,market_cap,enterprise_value,currency,unit,source) VALUES(?,?,?,?,?,?,?,?)", (1,'VAL',10,200,250,'INR','crores','test'))
     from backend.app.services.valuation import calculate_relative_valuation
     calculate_relative_valuation(db,1,1)
     rows={r['canonical_metric']:r for r in financial_table(db,1)}
