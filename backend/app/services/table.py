@@ -5,5 +5,13 @@ def financial_table(db, company_id):
         WHERE fv.company_id=? ORDER BY fv.period_id, md.category, md.display_name""", (company_id,)).fetchall()
     out=[]
     for r in rows:
+        out.append({
+            "metric":r["display_name"],"canonical_metric":r["canonical_metric"],"value":float(r["value"]),
+            "reported_value": None if r["reported_value"] is None else float(r["reported_value"]), "reported_unit": r["reported_unit"],
+            "normalized_value": None if r["normalized_value"] is None else float(r["normalized_value"]), "normalized_unit": r["normalized_unit"],
+            "currency":r["currency"],"native_currency":r["native_currency"],"unit":r["unit"],"reporting_basis":r["reporting_basis"],"source_type":r["source_type"],"formula":r["formula"],"confidence":r["confidence"],
+            "original_metric_name": r["original_metric_name"], "normalization_notes": r["normalization_notes"], "adjustment_notes": r["adjustment_notes"],
+            "source": None if not r["document_name"] else {"document_name":r["document_name"],"page_number":r["page_number"],"table_reference":r["table_reference"],"source_text":r["source_text"],"extraction_confidence":r["extraction_confidence"]}
+        })
         out.append({"metric":r["display_name"],"canonical_metric":r["canonical_metric"],"value":float(r["value"]),"currency":r["currency"],"unit":r["unit"],"reporting_basis":r["reporting_basis"],"source_type":r["source_type"],"formula":r["formula"],"confidence":r["confidence"],"source": None if not r["document_name"] else {"document_name":r["document_name"],"page_number":r["page_number"],"table_reference":r["table_reference"],"source_text":r["source_text"],"extraction_confidence":r["extraction_confidence"]}})
     return out
