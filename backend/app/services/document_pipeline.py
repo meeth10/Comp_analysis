@@ -36,20 +36,22 @@ class PDFParser:
     """
     def parse(self, path: str) -> ParsedDocument:
         file_name = Path(path).name
-        try:
-            from pypdf import PdfReader
-            reader = PdfReader(path)
-            pages = [TextBlock(i + 1, page.extract_text() or "") for i, page in enumerate(reader.pages)]
-            text = "\n".join(p.text for p in pages)
-            if text.strip():
-                return ParsedDocument(file_name, pages, text, "pypdf")
-        except Exception:
-            pass
         data = Path(path).read_bytes()
+        is_real_pdf = data[:5] == b"%PDF-"
+        if is_real_pdf:
+            try:
+                from pypdf import PdfReader
+                reader = PdfReader(path)
+                pages = [TextBlock(i + 1, page.extract_text() or "") for i, page in enumerate(reader.pages)]
+                text = "\n".join(p.text for p in pages)
+                if text.strip():
+                    return ParsedDocument(file_name, pages, text, "pypdf")
+            except Exception:
+                pass
         decoded = data.decode("utf-8", errors="ignore")
         warnings: list[str] = []
         # Minimal PDF/text fallback: recover strings in parentheses and normal text fixtures.
-        if "%PDF" in decoded[:20]:
+        if is_real_pdf:
             strings = [s.replace(r"\(", "(").replace(r"\)", ")") for s in re.findall(r"\((.*?)\)", decoded, re.S)]
             text = "\n".join(strings) if strings else decoded
             chunks = re.split(r"/Type\s*/Page\b", decoded)
