@@ -1,6 +1,11 @@
-"""Tiny local fallback for `python -m uvicorn backend.app.main:app` in restricted envs.
-It is not a production ASGI server; it exposes the Finance Comps Engine HTTP API
-using the standard library when uvicorn/FastAPI cannot be installed.
+"""Tiny local fallback for restricted environments where real `uvicorn`/`fastapi`
+cannot be installed. It is not a production ASGI server; it exposes the Finance
+Comps Engine HTTP API using only the standard library.
+
+This package is intentionally NOT named `uvicorn` so that it can never shadow
+the real `uvicorn` package on sys.path. Prefer the real package
+(`python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000`)
+whenever it is installed; use `python -m local_asgi_fallback` only when it is not.
 """
 from __future__ import annotations
 import argparse, json, urllib.parse

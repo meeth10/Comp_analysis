@@ -28,6 +28,7 @@ UNIVERSAL_METRICS = [
     ("ebit_qoq_growth", "EBIT Growth QoQ", "growth", "(current - prior_quarter) / prior_quarter"),
     ("pat_qoq_growth", "PAT Growth QoQ", "growth", "(current - prior_quarter) / prior_quarter"),
     ("eps_qoq_growth", "EPS Growth QoQ", "growth", "(current - prior_quarter) / prior_quarter"),
+    ("free_cash_flow_qoq_growth", "FCF Growth QoQ", "growth", "(current - prior_quarter) / prior_quarter"),
     ("ebitda_margin_yoy_bps_change", "EBITDA Margin YoY Change", "growth", "(current margin - prior-year margin) * 10000"),
     ("ebit_margin_yoy_bps_change", "EBIT Margin YoY Change", "growth", "(current margin - prior-year margin) * 10000"),
     ("pat_margin_yoy_bps_change", "PAT Margin YoY Change", "growth", "(current margin - prior-year margin) * 10000"),
@@ -43,7 +44,6 @@ UNIVERSAL_METRICS = [
     ("ev_sales", "EV/Sales", "valuation", "enterprise_value / revenue"),
     ("p_b", "P/B", "valuation", "market_cap / book_value"),
     ("fcf_yield", "FCF Yield", "valuation", "free_cash_flow / market_cap"),
-    ("revenue_yoy_growth", "Revenue Growth YoY", "growth", "(current - prior_year) / prior_year"),
 ]
 LABEL_MAP = {
     "revenue from operations": "revenue", "net revenue": "revenue", "sales": "revenue", "total revenue": "revenue", "revenue": "revenue",
