@@ -46,18 +46,35 @@ UNIVERSAL_METRICS = [
     ("fcf_yield", "FCF Yield", "valuation", "free_cash_flow / market_cap"),
 ]
 LABEL_MAP = {
-    "revenue from operations": "revenue", "net revenue": "revenue", "sales": "revenue", "total revenue": "revenue", "revenue": "revenue",
-    "ebitda": "ebitda", "operating ebitda": "ebitda", "adjusted ebitda": "ebitda",
-    "ebit": "ebit", "operating profit": "ebit",
-    "pat": "pat", "profit after tax": "pat", "net income": "pat",
-    "eps": "eps", "earnings per share": "eps",
+    "revenue from operations": "revenue", "net revenue": "revenue", "sales": "revenue", "total revenue": "revenue",
+    "income from operations": "revenue", "operating revenue": "revenue", "revenue": "revenue",
+    "net sales": "revenue", "total net sales": "revenue",
+    "ebitda": "ebitda", "operating ebitda": "ebitda", "adjusted ebitda": "ebitda", "ebitda excluding sbc": "ebitda",
+    "ebit": "ebit", "operating profit": "ebit", "profit before interest and tax": "ebit", "operating income": "ebit",
+    "pat": "pat", "profit after tax": "pat", "net income": "pat", "net profit after tax": "pat", "net profit": "pat",
+    "profit for the year": "pat", "profit for the period": "pat", "profit attributable to owners": "pat",
+    "eps": "eps", "earnings per share": "eps", "basic eps": "eps", "diluted eps": "eps",
     "operating cash flow": "operating_cash_flow", "cfo": "operating_cash_flow",
+    "cash flow from operating activities": "operating_cash_flow", "net cash from operating activities": "operating_cash_flow",
+    "cash generated from operations": "operating_cash_flow",
     "free cash flow": "free_cash_flow", "fcf": "free_cash_flow",
-    "cash": "cash", "cash and cash equivalents": "cash",
-    "total debt": "total_debt", "debt": "total_debt",
+    "cash": "cash", "cash and cash equivalents": "cash", "cash and bank balances": "cash",
+    "total debt": "total_debt", "debt": "total_debt", "total borrowings": "total_debt", "gross debt": "total_debt",
     "roe": "roe", "roic": "roic",
-    "book value": "book_value", "shares outstanding": "shares_outstanding",
+    "book value": "book_value", "net worth": "book_value", "shareholders equity": "book_value", "total equity": "book_value",
+    "shares outstanding": "shares_outstanding", "weighted average shares outstanding": "shares_outstanding", "number of shares": "shares_outstanding",
 }
 
 def normalize_label(label: str) -> str | None:
-    return LABEL_MAP.get(label.strip().lower())
+    cleaned = " ".join(label.strip().lower().replace("\u2019", "").replace("'", "").rstrip(":").split())
+    if cleaned in LABEL_MAP:
+        return LABEL_MAP[cleaned]
+    # Best-effort fallback for real-world row labels that aren't an exact fixture
+    # match, e.g. "Revenue from operations (net)" or "Total Income\u00b9": try the
+    # longest known phrase that's fully contained in the cleaned label, longest
+    # first so a specific phrase (e.g. "total income from operations") wins over
+    # a shorter one (e.g. "total income") when both would match.
+    for key in sorted(LABEL_MAP, key=len, reverse=True):
+        if key in cleaned:
+            return LABEL_MAP[key]
+    return None
