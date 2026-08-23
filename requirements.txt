@@ -3,6 +3,9 @@ uvicorn[standard]
 sqlalchemy
 python-multipart
 pypdf
+pdfplumber
+pytesseract
+pdf2image
 requests
 yfinance
 pandas
